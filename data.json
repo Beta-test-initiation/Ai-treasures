@@ -1,0 +1,56 @@
+[
+  {
+    "id": "seed-skill-creator",
+    "type": "skill",
+    "title": "skill-creator",
+    "url": "https://github.com/anthropics/skills",
+    "description": "Anthropic skill for creating, editing and evaluating other Claude skills.",
+    "body": "Use when you want to scaffold a new skill from scratch, optimize a skill's description for better triggering, or run evals to benchmark performance.\n\nInvoke with: /skill-creator",
+    "tags": [
+      "claude",
+      "authoring",
+      "meta"
+    ],
+    "projects": [
+      "ai-treasures"
+    ],
+    "favorite": true,
+    "createdAt": "2026-06-18T00:00:00.000Z",
+    "updatedAt": "2026-06-18T00:00:00.000Z"
+  },
+  {
+    "id": "seed-ethereal",
+    "type": "design",
+    "title": "Ethereal",
+    "url": "",
+    "description": "Delicate, weightless, otherworldly — like mist or light.",
+    "body": "Core elements: light pastels, gauzy overlays, minimal serif fonts, low contrast, feathered shadows.\n\nMood & occasion: calm, mystical, romantic. Works well for spiritual brands, high fashion, or mindfulness interfaces.\n\n(This app is built in this style.)",
+    "tags": [
+      "aesthetic",
+      "soft",
+      "pastel"
+    ],
+    "projects": [
+      "ai-treasures"
+    ],
+    "favorite": false,
+    "createdAt": "2026-06-18T00:00:00.000Z",
+    "updatedAt": "2026-06-18T00:00:00.000Z"
+  },
+  {
+    "id": "seed-prompt-example",
+    "type": "prompt",
+    "title": "Concise reviewer",
+    "url": "",
+    "description": "A reusable system prompt for terse, high-signal code review.",
+    "body": "You are a senior engineer reviewing a diff. Report only correctness bugs and clear simplifications. For each finding give: file:line, one-sentence problem, one-sentence fix. No praise, no preamble, no restating the code.",
+    "tags": [
+      "review",
+      "system-prompt"
+    ],
+    "projects": [],
+    "favorite": false,
+    "createdAt": "2026-06-18T00:00:00.000Z",
+    "updatedAt": "2026-06-18T00:00:00.000Z"
+  }
+]

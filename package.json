@@ -1,0 +1,12 @@
+{
+  "name": "ai-treasures",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A personal catalog for tracking Claude skills, websites, design styles, prompts, and other resources across projects.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=14.17"
+  }
+}

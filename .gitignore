@@ -1,0 +1,12 @@
+# OS / editor cruft
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# atomic-write temp file
+data.json.tmp
+
+# node (none expected, but just in case)
+node_modules/
+npm-debug.log*
