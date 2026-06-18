@@ -52,5 +52,72 @@
     "favorite": false,
     "createdAt": "2026-06-18T00:00:00.000Z",
     "updatedAt": "2026-06-18T00:00:00.000Z"
+  },
+  {
+    "id": "157b15e0-3aae-4db9-aa6d-820f42a72161",
+    "type": "skill",
+    "title": "Impeccable",
+    "url": "https://github.com/pbakaus/impeccable",
+    "description": "Design guidance",
+    "body": "",
+    "tags": [
+      "UI",
+      "UX",
+      "Design"
+    ],
+    "projects": [],
+    "favorite": true,
+    "createdAt": "2026-06-18T17:13:52.337Z",
+    "updatedAt": "2026-06-18T17:24:59.956Z"
+  },
+  {
+    "id": "307a8ea1-45e2-4948-a351-2f5fe2e55dd7",
+    "type": "skill",
+    "title": "Emilkowalski Skill",
+    "url": "https://emilkowal.ski/skill",
+    "description": "A collection of skills designed for designers and engineers to help them build better user interfaces. Consists of emil-design-eng meant to help you build better animations and review-animations to review your animations.",
+    "body": "",
+    "tags": [
+      "UI",
+      "UX",
+      "Design"
+    ],
+    "projects": [],
+    "favorite": false,
+    "createdAt": "2026-06-18T17:14:47.752Z",
+    "updatedAt": "2026-06-18T17:14:47.752Z"
+  },
+  {
+    "id": "b31cc05c-7410-44e4-9dd2-f890ea56187f",
+    "type": "website",
+    "title": "50 Design Styles",
+    "url": "https://uxplanet.org/50-design-styles-every-designer-should-know-for-better-prompting-56c09d55db62",
+    "description": "Immaculate collection of design styles you can use as prompts when making designs to stop making them look like AI slop",
+    "body": "",
+    "tags": [
+      "UX",
+      "UI",
+      "Design"
+    ],
+    "projects": [],
+    "favorite": false,
+    "createdAt": "2026-06-18T17:16:00.494Z",
+    "updatedAt": "2026-06-18T17:16:00.494Z"
+  },
+  {
+    "id": "ee89194b-763a-41af-be0c-bd97ae1f3a93",
+    "type": "skill",
+    "title": "Taste",
+    "url": "https://www.tasteskill.dev/guide",
+    "description": "Helps smoothen up all your assets and animations",
+    "body": "",
+    "tags": [
+      "UX",
+      "UI"
+    ],
+    "projects": [],
+    "favorite": false,
+    "createdAt": "2026-06-18T17:17:17.442Z",
+    "updatedAt": "2026-06-18T17:17:17.442Z"
   }
 ]

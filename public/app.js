@@ -141,7 +141,7 @@ function cardHTML(it) {
     `<span class="chip chip--project">${esc(p)}</span>`).join('');
 
   return `
-  <article class="card" data-id="${it.id}">
+  <article class="card" data-id="${it.id}" data-type="${it.type}">
     <div class="card__top">
       <span class="badge"><span class="glyph">${t.glyph}</span>${esc(t.singular)}</span>
       <button class="star ${it.favorite ? 'is-on' : ''}" data-act="fav" title="Toggle favorite">✦</button>

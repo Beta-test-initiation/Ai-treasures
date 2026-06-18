@@ -156,11 +156,11 @@ body {
 }
 .filter:hover { background: var(--glass); color: var(--ink); }
 .filter.is-active {
-  background: var(--glass-strong);
+  background: rgba(var(--tint, 182, 163, 221), 0.16);
   color: var(--ink);
-  box-shadow: var(--feather-soft);
+  box-shadow: inset 3px 0 0 0 rgba(var(--tint, 182, 163, 221), 0.75), var(--feather-soft);
 }
-.filter .glyph { width: 1.3em; text-align: center; color: var(--accent); }
+.filter .glyph { width: 1.3em; text-align: center; color: var(--tint-ink, var(--accent)); }
 .filter .count {
   font-size: 0.82rem;
   color: var(--ink-faint);
@@ -223,6 +223,15 @@ body {
 .active-filter b { color: var(--ink); font-weight: 500; }
 .active-filter .x { color: var(--accent); margin-left: 0.3rem; }
 
+/* ---------- per-type color coding ----------
+   --tint is an "r,g,b" triplet so it can be used at any opacity.
+   --tint-ink is a readable solid color for text/glyphs. */
+.card[data-type="skill"],   .filter[data-type="skill"]   { --tint: 168,150,216; --tint-ink: #6f5ba0; }
+.card[data-type="website"], .filter[data-type="website"] { --tint: 120,162,210; --tint-ink: #4d76a6; }
+.card[data-type="design"],  .filter[data-type="design"]  { --tint: 222,146,186; --tint-ink: #b05c87; }
+.card[data-type="prompt"],  .filter[data-type="prompt"]  { --tint: 116,182,150; --tint-ink: #3f8867; }
+.card[data-type="other"],   .filter[data-type="other"]   { --tint: 210,170,130; --tint-ink: #9c7536; }
+
 /* ---------- grid + cards ---------- */
 .grid {
   display: grid;
@@ -231,17 +240,30 @@ body {
 }
 .card {
   position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
-  background: var(--glass);
+  background:
+    linear-gradient(158deg, rgba(var(--tint, 255, 255, 255), 0.16), rgba(255, 255, 255, 0.40));
   border: 1px solid var(--hairline);
   border-radius: var(--radius);
-  padding: 1.4rem 1.4rem 1.1rem;
+  padding: 1.4rem 1.4rem 1.1rem 1.55rem;
   backdrop-filter: blur(16px) saturate(115%);
   -webkit-backdrop-filter: blur(16px) saturate(115%);
-  box-shadow: var(--feather);
+  box-shadow: 0 30px 70px -30px rgba(var(--tint, 140, 118, 178), 0.5);
   animation: rise 0.5s ease both;
+}
+/* soft colored stripe down the left edge */
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: 4px;
+  background: linear-gradient(
+    rgba(var(--tint, 182, 163, 221), 0.9),
+    rgba(var(--tint, 182, 163, 221), 0.35)
+  );
 }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
@@ -250,12 +272,12 @@ body {
   font-size: 0.74rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--ink-soft);
-  background: rgba(255, 255, 255, 0.55);
+  color: var(--tint-ink, var(--ink-soft));
+  background: rgba(var(--tint, 200, 200, 210), 0.2);
   border-radius: 999px;
   padding: 0.22rem 0.7rem;
 }
-.badge .glyph { color: var(--accent); margin-right: 0.2em; }
+.badge .glyph { color: var(--tint-ink, var(--accent)); margin-right: 0.2em; }
 
 .star {
   border: none; background: none; cursor: pointer;
