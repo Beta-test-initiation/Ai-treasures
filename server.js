@@ -107,7 +107,7 @@ function serveStatic(req, res) {
 
   const filePath = path.join(PUBLIC_DIR, urlPath);
   // Prevent path traversal outside PUBLIC_DIR.
-  if (!filePath.startsWith(PUBLIC_DIR)) {
+  if (!filePath.startsWith(PUBLIC_DIR + path.sep)) {
     res.writeHead(403);
     return res.end('Forbidden');
   }
@@ -144,6 +144,23 @@ async function handleApi(req, res, urlPath) {
     items.push(item);
     writeData(items);
     return sendJSON(res, 201, item);
+  }
+
+  // PUT /api/items -> replace the whole collection (used by JSON import)
+  if (urlPath === '/api/items' && req.method === 'PUT') {
+    const input = await parseBody(req);
+    if (!Array.isArray(input)) {
+      return sendJSON(res, 400, { error: 'Expected a JSON array of items.' });
+    }
+    const items = input
+      .filter((it) => it && typeof it === 'object' && String(it.title || '').trim())
+      .map((it) => {
+        const item = normalizeItem(it, { id: it.id, createdAt: it.createdAt });
+        if (it.updatedAt) item.updatedAt = it.updatedAt;
+        return item;
+      });
+    writeData(items);
+    return sendJSON(res, 200, items);
   }
 
   // PUT /api/items/:id -> update

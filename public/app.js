@@ -26,6 +26,8 @@ const activeFilter = $('#active-filter');
 const modal = $('#modal');
 const form = $('#form');
 const modalTitle = $('#modal-title');
+const modeNote = $('#mode-note');
+const importFile = $('#import-file');
 
 // ---------- helpers ----------
 function esc(s) {
@@ -67,14 +69,161 @@ function toast(msg) {
   toast._t = setTimeout(() => { el.hidden = true; }, 2200);
 }
 
+// ---------- storage ----------
+// Two modes. With the local server running, everything goes through its JSON
+// API and lands in data.json. On a static host (GitHub Pages) there is no API,
+// so the catalog seeds from data.json and edits live in this browser's
+// localStorage — the export/import buttons move data between the two.
+const LS_KEY = 'ai-treasures-items';
+let staticMode = false;
+
+function toList(value) {
+  if (Array.isArray(value)) {
+    return value.map((v) => String(v).trim()).filter(Boolean);
+  }
+  if (typeof value === 'string') {
+    return value.split(',').map((s) => s.trim()).filter(Boolean);
+  }
+  return [];
+}
+
+function newId() {
+  return (crypto.randomUUID && crypto.randomUUID()) ||
+    'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+}
+
+// Mirrors normalizeItem in server.js so static mode behaves identically.
+function normalizeLocal(input, existing) {
+  existing = existing || {};
+  const now = new Date().toISOString();
+  return {
+    id: existing.id || newId(),
+    type: TYPE_ORDER.includes(input.type) ? input.type : (existing.type || 'other'),
+    title: String(input.title != null ? input.title : existing.title || '').trim(),
+    url: String(input.url != null ? input.url : existing.url || '').trim(),
+    description: String(input.description != null ? input.description : existing.description || ''),
+    body: String(input.body != null ? input.body : existing.body || ''),
+    tags: input.tags !== undefined ? toList(input.tags) : (existing.tags || []),
+    projects: input.projects !== undefined ? toList(input.projects) : (existing.projects || []),
+    favorite: input.favorite !== undefined ? !!input.favorite : (existing.favorite || false),
+    createdAt: existing.createdAt || now,
+    updatedAt: now,
+  };
+}
+
+function saveLocal() {
+  localStorage.setItem(LS_KEY, JSON.stringify(items));
+}
+
+const store = {
+  async load() {
+    try {
+      items = await api('GET', 'api/items');
+      return;
+    } catch (err) {
+      staticMode = true;
+    }
+    modeNote.hidden = false;
+    const saved = localStorage.getItem(LS_KEY);
+    if (saved) {
+      try {
+        items = JSON.parse(saved) || [];
+        return;
+      } catch (e) { /* corrupt — fall through to the seed */ }
+    }
+    try {
+      const res = await fetch('data.json');
+      items = res.ok ? await res.json() : [];
+    } catch (e) {
+      items = [];
+    }
+  },
+
+  async create(payload) {
+    if (!staticMode) {
+      const created = await api('POST', 'api/items', payload);
+      items.push(created);
+      return created;
+    }
+    const item = normalizeLocal(payload);
+    items.push(item);
+    saveLocal();
+    return item;
+  },
+
+  async update(id, payload) {
+    if (!staticMode) {
+      const updated = await api('PUT', `api/items/${id}`, payload);
+      items = items.map((it) => (it.id === id ? updated : it));
+      return updated;
+    }
+    const idx = items.findIndex((it) => it.id === id);
+    if (idx === -1) throw new Error('Not found.');
+    items[idx] = normalizeLocal(payload, items[idx]);
+    saveLocal();
+    return items[idx];
+  },
+
+  async remove(id) {
+    if (!staticMode) {
+      await api('DELETE', `api/items/${id}`);
+    }
+    items = items.filter((it) => it.id !== id);
+    if (staticMode) saveLocal();
+  },
+
+  async replaceAll(next) {
+    if (!staticMode) {
+      items = await api('PUT', 'api/items', next);
+      return;
+    }
+    items = next.map((it) => {
+      const item = normalizeLocal(it, { id: it.id, createdAt: it.createdAt });
+      if (it.updatedAt) item.updatedAt = it.updatedAt;
+      return item;
+    });
+    saveLocal();
+  },
+};
+
+// ---------- export / import ----------
+function exportJSON() {
+  if (!items.length) { toast('Nothing to export yet.'); return; }
+  const blob = new Blob([JSON.stringify(items, null, 2) + '\n'], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'ai-treasures.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Exported ai-treasures.json');
+}
+
+async function importJSON(file) {
+  let parsed;
+  try {
+    parsed = JSON.parse(await file.text());
+  } catch (e) {
+    toast('That file is not valid JSON.');
+    return;
+  }
+  if (!Array.isArray(parsed)) { toast('Expected a JSON array of treasures.'); return; }
+  const valid = parsed.filter((it) => it && typeof it === 'object' && String(it.title || '').trim());
+  if (!valid.length) { toast('No treasures found in that file.'); return; }
+  const n = items.length;
+  if (!confirm(`Replace your ${n} treasure${n === 1 ? '' : 's'} with the ${valid.length} in this file?`)) return;
+  try {
+    await store.replaceAll(valid);
+    filters.tag = null;
+    render();
+    toast(`Imported ${valid.length} treasure${valid.length === 1 ? '' : 's'}.`);
+  } catch (err) {
+    toast(err.message);
+  }
+}
+
 // ---------- data ----------
 async function load() {
-  try {
-    items = await api('GET', '/api/items');
-  } catch (err) {
-    toast('Could not load treasures.');
-    items = [];
-  }
+  await store.load();
   render();
 }
 
@@ -215,12 +364,10 @@ async function submitForm(e) {
   if (!payload.title.trim()) { toast('A title is needed.'); return; }
   try {
     if (editingId) {
-      const updated = await api('PUT', `/api/items/${editingId}`, payload);
-      items = items.map((it) => (it.id === editingId ? updated : it));
+      await store.update(editingId, payload);
       toast('Saved.');
     } else {
-      const created = await api('POST', '/api/items', payload);
-      items.push(created);
+      await store.create(payload);
       toast('Treasure added.');
     }
     closeForm();
@@ -252,8 +399,7 @@ async function onGridClick(e) {
   } else if (act === 'del') {
     if (!confirm(`Delete “${item.title}”? This cannot be undone.`)) return;
     try {
-      await api('DELETE', `/api/items/${id}`);
-      items = items.filter((it) => it.id !== id);
+      await store.remove(id);
       render();
       toast('Deleted.');
     } catch (err) {
@@ -261,8 +407,7 @@ async function onGridClick(e) {
     }
   } else if (act === 'fav') {
     try {
-      const updated = await api('PUT', `/api/items/${id}`, { favorite: !item.favorite });
-      items = items.map((it) => (it.id === id ? updated : it));
+      await store.update(id, { favorite: !item.favorite });
       render();
     } catch (err) {
       toast(err.message);
@@ -296,6 +441,14 @@ $('#add-btn').addEventListener('click', () => openForm(null));
 grid.addEventListener('click', onGridClick);
 form.addEventListener('submit', submitForm);
 
+$('#export-btn').addEventListener('click', exportJSON);
+$('#import-btn').addEventListener('click', () => importFile.click());
+importFile.addEventListener('change', () => {
+  const file = importFile.files[0];
+  importFile.value = '';
+  if (file) importJSON(file);
+});
+
 typeFilters.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-type]');
   if (!btn) return;
@@ -316,12 +469,25 @@ searchInput.addEventListener('input', (e) => {
   filters.search = e.target.value;
   render();
 });
+searchInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && searchInput.value) {
+    e.stopPropagation();
+    searchInput.value = '';
+    filters.search = '';
+    render();
+  }
+});
 
 modal.addEventListener('click', (e) => {
   if (e.target.hasAttribute('data-close')) closeForm();
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !modal.hidden) closeForm();
+  if (e.key === 'Escape' && !modal.hidden) { closeForm(); return; }
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+  if (e.key === '/' && modal.hidden && !typing) {
+    e.preventDefault();
+    searchInput.focus();
+  }
 });
 
 load();
