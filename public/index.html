@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Treasures</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='85' fill='%23b6a3dd'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -30,6 +31,17 @@
       <div class="rail__section">
         <h3 class="rail__heading">Tags</h3>
         <div id="tag-cloud" class="tag-cloud"></div>
+      </div>
+      <div class="rail__section">
+        <h3 class="rail__heading">Data</h3>
+        <div class="rail__data">
+          <button id="export-btn" class="link-btn" type="button">↓ export json</button>
+          <button id="import-btn" class="link-btn" type="button">↑ import json</button>
+          <input id="import-file" type="file" accept="application/json,.json" hidden />
+        </div>
+        <p id="mode-note" class="mode-note" hidden>
+          Changes are saved in this browser only — export to back them up.
+        </p>
       </div>
     </aside>
 
